@@ -1,12 +1,339 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Modern Dashboard (HTML)</title>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+
+  <style>
+    :root{
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#4f46e5;
+      --glass: rgba(255,255,255,0.6);
+      --radius:16px;
+      --shadow: 0 6px 18px rgba(15,23,42,0.06);
+      --maxw:1200px;
+      --gap:18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,var(--bg),#eef2ff 120px);
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:28px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      gap:var(--gap);
+    }
+
+    .container{
+      width:100%;
+      max-width:var(--maxw);
+      background:transparent;
+    }
+
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      margin-bottom:18px;
+    }
+
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+
+    .logo{
+      width:44px;
+      height:44px;
+      border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),#60a5fa);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:700;
+      box-shadow: var(--shadow);
+    }
+
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .top-actions{display:flex;align-items:center;gap:10px}
+
+    .search{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:var(--card);
+      padding:8px 12px;
+      border-radius:999px;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(15,23,42,0.03);
+    }
+    .search input{
+      border:0;background:transparent;outline:none;font-size:13px;width:220px;
+    }
+
+    /* layout */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap:18px;
+    }
+
+    @media (max-width:980px){
+      .grid{grid-template-columns: 1fr;}
+      .search input{width:120px;}
+    }
+
+    /* Cards / stats */
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(15,23,42,0.03);
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(4,1fr);
+      gap:12px;
+      margin-bottom:12px;
+    }
+    @media (max-width:980px){ .stats{grid-template-columns: repeat(2,1fr);} }
+
+    .stat{
+      padding:12px;
+      border-radius:12px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(250,250,255,0.95));
+    }
+    .stat .label{font-size:12px;color:var(--muted)}
+    .stat .value{font-size:18px;font-weight:700;margin-top:6px}
+
+    /* chart */
+    .chart-wrap{height:260px;margin-top:6px}
+
+    /* activity table */
+    .activity{margin-top:16px}
+    .activity .row{
+      display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid rgba(15,23,42,0.03)
+    }
+    .activity .row:first-child{border-top:0}
+
+    /* sidebar */
+    aside .actions{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+    button.btn{
+      border:1px solid rgba(15,23,42,0.06);
+      background:transparent;padding:10px;border-radius:10px;font-weight:600;cursor:pointer;
+      transition:all .14s ease;
+    }
+    button.btn:hover{transform:translateY(-3px)}
+
+    .storage{
+      margin-top:8px;
+      background:linear-gradient(90deg,#eef2ff,#fff);
+      padding:10px;border-radius:10px;
+    }
+    .bar{height:10px;background:#e6eefc;border-radius:999px;overflow:hidden}
+    .bar > span{display:block;height:100%;width:62%;background:linear-gradient(90deg,var(--accent),#60a5fa)}
+
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+  </style>
 </head>
 <body>
-  <h1>Hello</h1>
-  <a href=""><link></a>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">IT</div>
+        <div>
+          <h1>Modern Dashboard</h1>
+          <p class="lead">Overview of your project &amp; quick insights</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="search card" role="search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="opacity:.6"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <input placeholder="Search..." aria-label="Search" />
+        </div>
+
+        <button class="btn" title="Notifications">🔔</button>
+        <button class="btn" title="Profile">👤 Phal</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- main content -->
+      <section>
+        <div class="stats">
+          <div class="card stat">
+            <div class="label">Users</div>
+            <div class="value">12.4k <small style="color:var(--muted);font-weight:600">(+3.2%)</small></div>
+          </div>
+          <div class="card stat">
+            <div class="label">Sales</div>
+            <div class="value">$24.1k <small style="color:var(--muted);font-weight:600">(+1.1%)</small></div>
+          </div>
+          <div class="card stat">
+            <div class="label">New Leads</div>
+            <div class="value">341 <small style="color:var(--muted);font-weight:600">(-0.8%)</small></div>
+          </div>
+          <div class="card stat">
+            <div class="label">Uptime</div>
+            <div class="value">99.98% <small style="color:var(--muted);font-weight:600">(+0.01%)</small></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div>
+              <strong>Weekly Active</strong>
+              <div style="font-size:13px;color:var(--muted)">Visitors & engagement</div>
+            </div>
+            <div style="font-size:13px;color:var(--muted)">Updated 2 hours ago</div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="areaChart" width="400" height="200"></canvas>
+          </div>
+        </div>
+
+        <div class="card activity">
+          <h3 style="margin:0 0 10px 0">Recent Activity</h3>
+
+          <div class="row">
+            <div>
+              <div style="font-weight:700">Order #1201</div>
+              <div style="font-size:13px;color:var(--muted)">Paid — 2 days ago</div>
+            </div>
+            <div style="font-weight:700">$149.00</div>
+          </div>
+
+          <div class="row">
+            <div>
+              <div style="font-weight:700">Order #1202</div>
+              <div style="font-size:13px;color:var(--muted)">Pending — 1 day ago</div>
+            </div>
+            <div style="color:#d97706;font-weight:700">$89.50</div>
+          </div>
+
+          <div class="row">
+            <div>
+              <div style="font-weight:700">Order #1203</div>
+              <div style="font-size:13px;color:var(--muted)">Refunded — 3 days ago</div>
+            </div>
+            <div style="color:#ef4444;font-weight:700">-$29.00</div>
+          </div>
+
+          <div class="row">
+            <div>
+              <div style="font-weight:700">Order #1204</div>
+              <div style="font-size:13px;color:var(--muted)">Paid — today</div>
+            </div>
+            <div style="font-weight:700">$249.00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- sidebar -->
+      <aside>
+        <div class="card">
+          <h4 style="margin:0 0 8px 0">Quick Actions</h4>
+          <div class="actions">
+            <button class="btn">➕ New Project</button>
+            <button class="btn">👥 Invite Team</button>
+            <button class="btn">📄 Generate Report</button>
+          </div>
+
+          <h4 style="margin:12px 0 8px 0">Storage</h4>
+          <div class="storage">
+            <div style="font-size:13px;color:var(--muted);margin-bottom:8px">62% used — 120GB of 200GB</div>
+            <div class="bar"><span></span></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4 style="margin:0 0 8px 0">Team</h4>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div style="width:40px;height:40px;border-radius:10px;background:#60a5fa;color:white;display:flex;align-items:center;justify-content:center;font-weight:700">AS</div>
+            <div>
+              <div style="font-weight:700">Apsara S.</div>
+              <div style="font-size:13px;color:var(--muted)">Product Lead</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      Made with ⚡ — modern dashboard UI
+    </footer>
+  </div>
+
+  <!-- Chart initialization -->
+  <script>
+    // Wait until Chart.js is loaded
+    (function waitForChart(){
+      if(!window.Chart){ return setTimeout(waitForChart,50); }
+
+      const ctx = document.getElementById('areaChart').getContext('2d');
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+      gradient.addColorStop(0, 'rgba(79,70,229,0.18)');
+      gradient.addColorStop(1, 'rgba(79,70,229,0)');
+
+      const areaChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+          datasets: [{
+            label: 'Active users',
+            data: [120,210,170,240,200,280,300],
+            fill: true,
+            backgroundColor: gradient,
+            borderColor: '#4f46e5',
+            tension: 0.35,
+            pointRadius: 3,
+            pointHoverRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { mode: 'index', intersect: false }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#475569' }
+            },
+            y: {
+              grid: { color: 'rgba(15,23,42,0.04)' },
+              ticks: { color: '#475569' },
+              beginAtZero: true
+            }
+          }
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
